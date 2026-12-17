@@ -244,14 +244,46 @@ import mermaid from './vendors/mermaid.esm.min.mjs';
 
     /**
      * Opens the given Mermaid diagram source in Mermaid Live editor in a new tab.
-     * The code is base64-encoded into the URL hash so Mermaid Live loads it directly.
+     * The code is encoded into the URL hash in the editor's own pako: format, so
+     * Mermaid Live loads it directly.
      * Each call opens a fresh tab - intentional, so previous edits are never overwritten.
      * @param {string} code - Raw Mermaid diagram source.
      */
-    function openInMermaidLive(code) {
-        const state = JSON.stringify({ code, mermaid: { theme: 'default' } });
-        const encoded = btoa(unescape(encodeURIComponent(state)));
-        window.open(`https://mermaid.live/edit#base64:${encoded}`, '_blank');
+    async function openInMermaidLive(code) {
+        // Open the tab synchronously, inside the click's user activation. Doing it
+        // after the async compression below risks the popup blocker.
+        const tab = window.open('about:blank', '_blank');
+
+        // Mermaid Live stores its config as a JSON string inside the state.
+        const state = JSON.stringify({
+            code,
+            mermaid: JSON.stringify({ theme: 'default' }, null, 2),
+            autoSync: true,
+            updateDiagram: true,
+        });
+
+        // 'deflate' in CompressionStream is zlib-wrapped, which is what the
+        // editor's pako.inflate expects. This avoids bundling pako.
+        const compressed = new Blob([new TextEncoder().encode(state)])
+            .stream()
+            .pipeThrough(new CompressionStream('deflate'));
+        const bytes = new Uint8Array(await new Response(compressed).arrayBuffer());
+
+        // The editor reads the hash as URL-safe, unpadded base64.
+        let binary = '';
+        for (const byte of bytes) binary += String.fromCharCode(byte);
+        const encoded = btoa(binary)
+            .replace(/\+/g, '-')
+            .replace(/\//g, '_')
+            .replace(/=+$/, '');
+
+        const url = `https://mermaid.live/edit#pako:${encoded}`;
+        if (tab) {
+            tab.location.href = url;
+        } else {
+            // Popup was blocked; fall back to a normal open.
+            window.open(url, '_blank');
+        }
     }
 
     // ─── Toolbar ──────────────────────────────────────────────────────────────
