@@ -87,6 +87,7 @@
         look:          'string',
         fontFamily:    'string',
         securityLevel: 'string',
+        htmlLabels:    'boolean',
     };
 
     /** @type {object|null} */
@@ -255,4 +256,4 @@
     // be injected only after both are in the DOM. It imports Mermaid itself.
     Promise.all([iconReady, configReady]).then(() => injectScript(pageUrl, null, true));
 
-})();
+})();
