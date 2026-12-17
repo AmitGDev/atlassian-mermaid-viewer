@@ -4,6 +4,12 @@ All notable changes to Atlassian Mermaid Viewer are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.2] - 2026-12-17
+
+### Fixed
+
+- "Open in Mermaid Live" opening an empty editor instead of the diagram. Mermaid Live 13 no longer loads the link format the extension used to build, so the diagram source was lost. The link now uses the `pako:` format that Mermaid Live generates itself, with the editor configuration serialized the way the editor expects.
+
 ## [1.2.1] - 2026-11-02
 
 ### Changed
