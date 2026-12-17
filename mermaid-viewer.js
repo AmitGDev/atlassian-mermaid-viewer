@@ -65,9 +65,13 @@
      *
      * startOnLoad: false  - we drive rendering ourselves via mermaid.render();
      *                       letting Mermaid scan the page would double-render.
-     * securityLevel: 'strict' - prevents raw HTML injection in node labels.
-     *                           Do not relax without a dedicated sanitisation
-     *                           ticket (see AMV-28).
+     * securityLevel: 'strict' - the safe default.  In Mermaid 13 it limits link
+     *                           schemes and blocks JavaScript click callbacks;
+     *                           'loose' enables the callbacks, so do not relax
+     *                           it without reviewing who can edit diagrams.
+     * htmlLabels (not a default) - a separate switch for HTML in labels.  Off
+     *                           because it puts author-written HTML into the
+     *                           page, whatever securityLevel is set to.
      */
     const MERMAID_DEFAULTS = {
         startOnLoad:   false,
@@ -87,6 +91,7 @@
         look:          'string',
         fontFamily:    'string',
         securityLevel: 'string',
+        htmlLabels:    'boolean',
     };
 
     /** @type {object|null} */
