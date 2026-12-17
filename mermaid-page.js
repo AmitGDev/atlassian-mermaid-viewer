@@ -342,7 +342,9 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
     // ─── Render cache ─────────────────────────────────────────────────────────
 
     /**
-     * Caches rendered SVG strings keyed by diagram source.
+     * Caches render results ({ svg, bindFunctions }) keyed by diagram source.
+     * bindFunctions is cached with the string because Mermaid 13 output is not
+     * final until it runs on the mounted element (see createPanel).
      * Prevents redundant Mermaid parse/render cycles for identical diagrams,
      * which is common during Confluence SPA navigation (same diagrams reload).
      *
@@ -430,20 +432,29 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
             .slice(ID_PREFIX_LENGTH, ID_PREFIX_LENGTH + ID_SUFFIX_LENGTH);
 
         try {
-            let svgString;
+            let rendered;
 
             if (renderCache.has(codeText)) {
-                svgString = renderCache.get(codeText);
+                rendered = renderCache.get(codeText);
             } else {
-                ({ svg: svgString } = await mermaid.render(id, codeText));
+                const { svg, bindFunctions } = await mermaid.render(id, codeText);
+                rendered = { svg, bindFunctions };
 
                 if (renderCache.size >= RENDER_CACHE_MAX) {
                     renderCache.delete(renderCache.keys().next().value);
                 }
-                renderCache.set(codeText, svgString);
+                renderCache.set(codeText, rendered);
             }
 
-            insertSvg(svgString, container);
+            insertSvg(rendered.svg, container);
+
+            // Mermaid 13 keeps render() output inert: with htmlLabels on, each label
+            // is a sized placeholder (g.mermaid-html-label holding the HTML as text)
+            // and click handlers are not attached. The html-labels and interactions
+            // plugins finish the job only when bindFunctions runs on the mounted
+            // element, where they sanitise the label and swap in a <foreignObject>.
+            // Skipping this call leaves every label blank.
+            rendered.bindFunctions?.(container);
 
         } catch (e) {
             // textContent, not innerHTML: e.message embeds diagram source written by
