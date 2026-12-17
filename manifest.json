@@ -34,8 +34,8 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "vendors/mermaid.esm.min.mjs",
-        "vendors/chunks/mermaid.esm.min/*",
+        "vendors/mermaid-max.esm.min.mjs",
+        "vendors/chunks/*",
         "assets/icon.svg",
         "mermaid-page.js"
       ],

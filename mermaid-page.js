@@ -15,7 +15,7 @@
  *  - Replace each block with a rendered chart + hover icon toolbar
  *  - Watch for dynamically loaded content (Confluence is a React SPA) via MutationObserver
  */
-import mermaid from './vendors/mermaid.esm.min.mjs';
+import mermaid from './vendors/mermaid-max.esm.min.mjs';
 
 (function () {
     'use strict';
