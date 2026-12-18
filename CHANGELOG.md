@@ -4,6 +4,46 @@ All notable changes to Atlassian Mermaid Viewer are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0] - Unreleased
+
+### Changed
+
+- **Breaking:** the `look` setting is no longer read from the AMVCENTRAL config page, and the extension no longer treats `look: "handDrawn"` as a hand-drawn switch. The hand-drawn style is now `"handDrawn": true`, the default (AMV-57).
+- Bundled Mermaid upgraded from 12.2.0 to Mermaid-Max 13.0.0. Since December 2026, Mermaid Live runs Mermaid 13, so the engine in the extension and the editor opened by "Open in Mermaid Live" now match.
+- Diagrams are now finished after insertion: `mermaid.render()` returns inert output in Mermaid 13, and the extension calls the returned `bindFunctions` on the diagram panel so Mermaid's plugins can complete it. The render cache stores the SVG together with its `bindFunctions`.
+- The CSS overrides for HTML labels (style revert, flex centering and measuring rule) are removed, and label styling is left to Mermaid. Only `overflow: visible` remains, so that an oversized label is not clipped. This applies with `htmlLabels: true` (AMV-50).
+- The SVG sizing step in `insertSvg` no longer removes the `height` attribute, which the `height: auto !important` CSS rule already overrides. The step that promotes the inline `max-width` to a `width` attribute stays, because Mermaid 13 still emits an inline `max-width` and the CSS rule would otherwise stretch small diagrams. Its comment and the README "SVG sizing" section now describe this (AMV-52).
+
+### Added
+
+- Detection of headers already supported by Mermaid 12.2.0: `info` and `agentflow-beta`.
+- Support for additional headers with Mermaid 13: `agentflow`, `c4-beta`, `json`, `yaml` and `zenuml` (now built in).
+- A handwriting font for hand-drawn diagrams. When `handDrawn` is on and no `fontFamily` is configured, labels use a stack of handwriting system fonts that starts with Comic Sans, as in Mermaid Live. A configured `fontFamily` always wins (AMV-51).
+- `htmlLabels` is a supported field in the AMVCENTRAL config page. Set `"htmlLabels": true` to render HTML in node and edge labels (nested tags such as div and span). Without it, labels are drawn as SVG text, where `<br/>` and a small fixed set of tags still work.
+
+### Fixed
+
+- The AMVCENTRAL config being silently ignored on sites where Confluence has removed the v1 content API (410 Gone), which left every org-wide setting unapplied. The config is now read through the v2 API (AMV-70).
+- Code blocks that declare another language are no longer rendered as Mermaid, so ordinary code starting with a word such as `graph` is left alone. Only blocks with no language specified, or labelled `mermaid`, are rendered (AMV-66).
+- "Open in Mermaid Live" opening the diagram with the default theme only. The link now carries the configuration the extension renders with (its defaults, overridden by the AMVCENTRAL config page, including settings such as `htmlLabels`, `handDrawn` and `theme`), so the diagram looks the same in Mermaid Live as in Confluence (AMV-54).
+- No diagram rendering on any page when the AMVCENTRAL config page held valid JSON that was not an object. The defaults are now used instead (AMV-67).
+
+### Security
+
+- The tab opened by "Open in Mermaid Live" can no longer navigate the Confluence or Jira tab it came from (AMV-65).
+
+### Notes for admins (AMVCENTRAL config maintainers)
+
+- **Security:** review `"securityLevel": "loose"` if your AMVCENTRAL config sets it. It lets diagram authors run JavaScript through click callbacks, so remove it unless you need it for something else.
+  - `<br/>`, bold, italic and underline work without it.
+  - For nested HTML (such as `div` or `span`), use `"htmlLabels": true` instead.
+  - Removing it can disable `click` actions in existing diagrams, so announce the change to diagram authors.
+  - If you keep it, make sure you trust everyone who can edit diagrams.
+- Mermaid 13 draws labels as SVG text by default. If your diagrams use HTML in labels beyond bold, italic, underline and line breaks, add `"htmlLabels": true` to the AMVCENTRAL config page.
+- `htmlLabels` is off by default for security: it puts HTML written by diagram authors into the page. When a diagram is opened with "Open in Mermaid Live", Mermaid Live asks whether to remove it: click Cancel to keep it and see the same labels as in Confluence. The extension itself does not ask, so adding it to the AMVCENTRAL config page enables it for all viewers without a prompt. Enable it only if you trust everyone who can edit diagrams.
+- Hand-drawn diagrams are now controlled by `"handDrawn"` (boolean, default `true`). The `look` field is ignored like any unknown field. If your AMVCENTRAL config contains `"look": "classic"`, replace it with `"handDrawn": false`, otherwise diagrams become hand-drawn. `"look": "handDrawn"` can simply be removed.
+- Hand-drawn diagrams use an installed handwriting font (Comic Sans or similar) unless `fontFamily` is set. If the text is not handwritten (common on Linux), see [Hand-drawn font](https://github.com/AmitGDev/atlassian-mermaid-viewer/tree/main#hand-drawn-font) in the README.
+
 ## [1.2.2] - 2026-12-17
 
 ### Fixed
