@@ -4,6 +4,30 @@ All notable changes to Atlassian Mermaid Viewer are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - Unreleased
+
+### Changed
+
+- Bundled Mermaid upgraded from 12.2.0 to Mermaid-Max 13.0.0. Mermaid Live also runs Mermaid 13, so the engine in the extension and the editor opened by "Open in Mermaid Live" now match.
+- Diagrams are now finished after insertion: `mermaid.render()` returns inert output in Mermaid 13, and the extension calls the returned `bindFunctions` on the diagram panel so Mermaid's plugins can complete it. The render cache stores the SVG together with its `bindFunctions`.
+
+### Added
+
+- `htmlLabels` is a supported field in the AMVCENTRAL config page. Set `"htmlLabels": true` to render HTML in node and edge labels (nested tags such as div and span). Without it, labels are drawn as SVG text, where `<br>` and a small fixed set of tags still work.
+
+### Notes for admins
+
+- Mermaid 13 draws labels as SVG text by default. If your diagrams use HTML in labels beyond line breaks, add `"htmlLabels": true` to the AMVCENTRAL config page.
+- The hand-drawn look (`look: "handDrawn"`) is unchanged and works with the bundled plugins.
+
+### Known follow-ups
+
+- AMV-50: re-verify the Confluence CSS rules for HTML labels against Mermaid 13.
+- AMV-51: decide whether hand-drawn diagrams should use a handwriting-style font.
+- AMV-52: update the stale Mermaid v11 sizing comment in `insertSvg`.
+
+Reference: AMV-49 (labels were blank with `htmlLabels: true` until `bindFunctions` was called; found and fixed during the upgrade, never in a published release).
+
 ## [1.2.2] - 2026-12-17
 
 ### Fixed
