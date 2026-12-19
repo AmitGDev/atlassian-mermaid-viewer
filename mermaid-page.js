@@ -391,6 +391,31 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         container.replaceChildren(svgEl);
     }
 
+    /**
+     * Wraps the content of every multi-node label in a single <div>.
+     *
+     * The `foreignObject > div` flex rule in the stylesheet exists to centre
+     * labels, but it makes each direct child of the label div a separate flex
+     * item. A label that mixes text runs with inline tags (Normal<br/><b>Bold</b>)
+     * then loses its <br> line breaks and whitespace, and the items are laid out
+     * in one clipped row. A single wrapper leaves exactly one flex item whose
+     * content flows normally, so centring still works and text layout is intact.
+     * Single-child labels (the common case) are left untouched.
+     *
+     * Must run after bindFunctions: Mermaid 13 only creates the label markup
+     * there. Idempotent, so it is safe on cached renders.
+     *
+     * @param {HTMLElement} container - The .mermaid-content div holding the SVG.
+     */
+    function wrapMultiNodeLabels(container) {
+        for (const label of container.querySelectorAll('svg foreignObject > div')) {
+            if (label.childNodes.length <= 1) continue;
+            const wrapper = document.createElement('div');
+            wrapper.append(...label.childNodes);
+            label.append(wrapper);
+        }
+    }
+
     // ─── Panel creation ───────────────────────────────────────────────────────
 
     /**
@@ -437,6 +462,7 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
             // element, where they sanitise the label and swap in a <foreignObject>.
             // Skipping this call leaves every label blank.
             rendered.bindFunctions?.(container);
+            wrapMultiNodeLabels(container);
 
         } catch (e) {
             // textContent, not innerHTML: e.message embeds diagram source written by
