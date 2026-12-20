@@ -254,10 +254,18 @@ import mermaid from './vendors/mermaid.esm.min.mjs';
         // after the async compression below risks the popup blocker.
         const tab = window.open('about:blank', '_blank');
 
+        // Mermaid Live must render with the same config as Confluence, otherwise
+        // htmlLabels, look and theme differ and the diagram looks different there.
+        // startOnLoad is an extension-internal switch (we call render() ourselves)
+        // with no meaning in the editor, so it is left out.
+        const liveConfig = Object.fromEntries(
+            Object.entries(config).filter(([key]) => key !== 'startOnLoad')
+        );
+
         // Mermaid Live stores its config as a JSON string inside the state.
         const state = JSON.stringify({
             code,
-            mermaid: JSON.stringify({ theme: 'default' }, null, 2),
+            mermaid: JSON.stringify(liveConfig, null, 2),
             autoSync: true,
             updateDiagram: true,
         });
