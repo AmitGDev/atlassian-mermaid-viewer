@@ -328,11 +328,14 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
      * detached document into the page document before insertion, making
      * ownership explicit and avoiding cross-document reference edge cases.
      *
-     * SVG sizing corrections (Mermaid v11):
-     *  - Remove height attribute: lets CSS control height via aspect ratio.
-     *  - Promote inline max-width to a width attribute: CSS max-width:100% then
-     *    only clips diagrams that genuinely overflow - small diagrams render at
-     *    their natural size rather than stretching to fill the container.
+     * SVG sizing correction:
+     * Mermaid sizes a diagram with an inline max-width (its natural size) and a
+     * fluid width. The .mermaid-content > svg CSS forces max-width:100%
+     * !important, which overrides that inline value, so without intervention
+     * small diagrams stretch to fill the container. Promoting the inline
+     * max-width to a width attribute keeps small diagrams at their natural size
+     * while the CSS max-width still caps genuinely wide ones. The inline value
+     * is left in place: the !important CSS rule overrides it anyway.
      *
      * @param {string}      svgString - Raw SVG markup from mermaid.render().
      * @param {HTMLElement} container - The .mermaid-content div to insert into.
@@ -351,12 +354,10 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
 
         document.adoptNode(svgEl);
 
-        // SVG sizing corrections (see JSDoc above)
-        svgEl.removeAttribute('height');
+        // SVG sizing correction (see JSDoc above)
         const naturalMaxWidth = svgEl.style.maxWidth;
         if (naturalMaxWidth) {
             svgEl.setAttribute('width', naturalMaxWidth);
-            svgEl.style.removeProperty('max-width');
         }
 
         // replaceChildren: atomic, produces no phantom text nodes, no need
