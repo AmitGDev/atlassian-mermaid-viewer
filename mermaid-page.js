@@ -166,8 +166,6 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
     // entries, and the entry keeps working when a type graduates from beta. This is why
     // "railroad" alone covers railroad-beta, railroad-ebnf-beta, railroad-abnf-beta and
     // railroad-peg-beta.
-    // ZenUML is deliberately absent: it is an external diagram that must be registered
-    // with Mermaid separately before it can render.
     const MERMAID_KEYWORDS = [
         'graph', 'flowchart', 'sequenceDiagram', 'classDiagram', 'stateDiagram',
         'erDiagram', 'journey', 'gantt', 'pie', 'quadrantChart', 'requirementDiagram',
@@ -176,6 +174,7 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         'packet', 'kanban', 'architecture', 'radar', 'treemap', 'treeView',
         'wardley', 'cynefin', 'usecase', 'venn', 'swimlane', 'ishikawa',
         'eventmodeling', 'railroad', 'agentflow', 'info',
+        'c4', 'json', 'yaml', 'zenuml',
     ];
 
     // A word boundary rather than a trailing space, so a keyword alone on its line
