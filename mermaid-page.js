@@ -217,7 +217,7 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         const tab = window.open('about:blank', '_blank');
 
         // Mermaid Live must render with the same config as Confluence, otherwise
-        // htmlLabels, look and theme differ and the diagram looks different there.
+        // htmlLabels, hand-drawn and theme differ and the diagram looks different there.
         // startOnLoad is an extension-internal switch (we call render() ourselves)
         // with no meaning in the editor, so it is left out.
         const liveConfig = Object.fromEntries(

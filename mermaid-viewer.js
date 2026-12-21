@@ -75,7 +75,7 @@
      */
     const MERMAID_DEFAULTS = {
         startOnLoad:   false,
-        look:          'handDrawn',
+        handDrawn:     true,
         theme:         'default',
         securityLevel: 'strict',
     };
@@ -88,7 +88,7 @@
      */
     const CONFIG_SCHEMA = {
         theme:         'string',
-        look:          'string',
+        handDrawn:     'boolean',
         fontFamily:    'string',
         securityLevel: 'string',
         htmlLabels:    'boolean',
