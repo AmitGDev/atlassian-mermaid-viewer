@@ -142,6 +142,21 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
      * values and field validation.
      */
     const config = JSON.parse(document.documentElement.dataset.mermaidConfig);
+
+    // Hand-drawn shapes get a handwriting font to match, unless an admin set
+    // fontFamily. System fonts only: nothing to bundle and no CSP font-src to
+    // satisfy. Comic Sans leads because Mermaid Live uses it too. "cursive" is the
+    // last resort and may resolve to a plain sans-serif on Linux.
+    const HAND_DRAWN_FONT_STACK = [
+        '"Comic Sans MS"', '"Comic Sans"', '"Chalkboard SE"',  // Windows, macOS
+        '"Comic Neue"', '"Comic Relief"', 'Purisa',            // Linux (if installed)
+        'cursive',                                             // Generic fallback
+    ].join(', ');
+
+    if (config.handDrawn === true && !config.fontFamily) {
+        config.fontFamily = HAND_DRAWN_FONT_STACK;
+    }
+
     mermaid.initialize(config);
 
     // ─── Diagram detection ────────────────────────────────────────────────────
