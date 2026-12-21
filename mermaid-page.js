@@ -180,8 +180,7 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
      * The config is written to dataset.mermaidConfig by mermaid-viewer.js before
      * this script is injected, so the read is always synchronous and the value is
      * always present.  mermaid-viewer.js is the authoritative source for default
-     * values, field validation, and the rationale for each option (see MERMAID_DEFAULTS
-     * and the AMV-25/AMV-28 references there).
+     * values and field validation.
      */
     const config = JSON.parse(document.documentElement.dataset.mermaidConfig);
     mermaid.initialize(config);
