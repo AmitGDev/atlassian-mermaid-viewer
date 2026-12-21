@@ -202,7 +202,7 @@ import mermaid from './vendors/mermaid.esm.min.mjs';
         'C4Deployment', 'mindmap', 'timeline', 'sankey', 'xychart', 'block',
         'packet', 'kanban', 'architecture', 'radar', 'treemap', 'treeView',
         'wardley', 'cynefin', 'usecase', 'venn', 'swimlane', 'ishikawa',
-        'eventmodeling', 'railroad',
+        'eventmodeling', 'railroad', 'agentflow', 'info',
     ];
 
     // A word boundary rather than a trailing space, so a keyword alone on its line
