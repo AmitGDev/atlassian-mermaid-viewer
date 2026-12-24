@@ -241,7 +241,8 @@
         if (resolvedConfigCache) return resolvedConfigCache;
 
         const raw      = await fetchPageConfig(GLOBAL_CONFIG_SPACE_KEY);
-        const override = raw ? validateConfig(raw) : {};
+        // Valid JSON need not be an object, and a throw here would stop injection.
+        const override = raw && typeof raw === 'object' ? validateConfig(raw) : {};
 
         resolvedConfigCache = { ...MERMAID_DEFAULTS, ...override };
         return resolvedConfigCache;
