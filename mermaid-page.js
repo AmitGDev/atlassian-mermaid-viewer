@@ -287,10 +287,12 @@ import mermaid from './vendors/mermaid.esm.min.mjs';
 
         const url = `https://mermaid.live/edit#pako:${encoded}`;
         if (tab) {
+            // Without this, the external page could navigate the Atlassian tab.
+            tab.opener = null;
             tab.location.href = url;
         } else {
             // Popup was blocked; fall back to a normal open.
-            window.open(url, '_blank');
+            window.open(url, '_blank', 'noopener');
         }
     }
 
