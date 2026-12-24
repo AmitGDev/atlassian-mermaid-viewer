@@ -420,7 +420,11 @@ import mermaid from './vendors/mermaid.esm.min.mjs';
         container.innerHTML = '<em style="color:#888; font-size:12px;">Rendering…</em>';
 
         // Hoisted so the catch block can clean up Mermaid's temporary element.
-        const id = 'mermaid-' + Math.random().toString(36).substr(2, 7);
+        // Random suffix after the leading "0.", which carries no randomness.
+        const ID_PREFIX_LENGTH = 2;
+        const ID_SUFFIX_LENGTH = 7;
+        const id = 'mermaid-' + Math.random().toString(36)
+            .slice(ID_PREFIX_LENGTH, ID_PREFIX_LENGTH + ID_SUFFIX_LENGTH);
 
         try {
             let svgString;
