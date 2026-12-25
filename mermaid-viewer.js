@@ -165,37 +165,50 @@
     }
 
     /**
-     * Fetches the body of the well-known config Confluence page
-     * in the given space and parses the JSON config from it.
+     * GETs a same-origin REST resource with the viewer's own Atlassian session.
+     * A non-OK status maps to null because a missing or restricted config is an
+     * expected state, not an error.
+     * @param {string} url
+     * @returns {Promise<object|null>}
+     */
+    async function fetchJson(url) {
+        const res = await fetch(url);
+        return res.ok ? res.json() : null;
+    }
+
+    /**
+     * Fetches the team config from the page titled "config" in the given space.
      *
-     * Single REST call -- page ID and body are resolved together via
-     * expand=body.storage.  This is a deliberate simplification over the
-     * earlier attachment-based design (3 calls); see AMV-25 comments.
+     * Uses the Confluence v2 API because Atlassian is removing the v1 content
+     * endpoints (410 Gone), see AMV-70. v2 filters pages only by numeric space
+     * ID, and that ID differs per site, so the fixed space key is resolved first.
      *
-     * The page body may contain the JSON either as plain text or inside a
-     * code block -- both are handled by extractJsonFromBody().
+     * The config stays in the page body rather than an attachment so that an
+     * admin only has to paste and save; see AMV-25.
      *
-     * Returns the parsed JSON object on success, or null on any failure
-     * (page not found, body absent, malformed JSON, network error).
-     * Failures are silent -- callers fall back to MERMAID_DEFAULTS.
+     * Every failure yields null, so a broken config never blocks rendering:
+     * callers fall back to MERMAID_DEFAULTS.
      * @param {string} spaceKey
      * @returns {Promise<object|null>}
      */
     async function fetchPageConfig(spaceKey) {
         try {
-            const res = await fetch(
-                `/wiki/rest/api/content?title=config&spaceKey=${encodeURIComponent(spaceKey)}&expand=body.storage&limit=1`
+            const spaces = await fetchJson(
+                `/wiki/api/v2/spaces?keys=${encodeURIComponent(spaceKey)}&limit=1`
             );
-            if (!res.ok) return null;
+            const spaceId = spaces?.results?.[0]?.id;
+            // Without this guard the page query could match another space's "config".
+            if (!spaceId) return null;
 
-            const data = await res.json();
-            const storageBody = data?.results?.[0]?.body?.storage?.value;
+            const pages = await fetchJson(
+                `/wiki/api/v2/pages?space-id=${encodeURIComponent(spaceId)}` +
+                '&title=config&status=current&body-format=storage&limit=1'
+            );
+            const storageBody = pages?.results?.[0]?.body?.storage?.value;
             if (!storageBody) return null;
 
             const jsonText = extractJsonFromBody(storageBody);
-            if (!jsonText) return null;
-
-            return JSON.parse(jsonText);
+            return jsonText ? JSON.parse(jsonText) : null;
         } catch {
             return null;
         }
