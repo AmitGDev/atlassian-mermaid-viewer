@@ -214,6 +214,10 @@ import mermaid from './vendors/mermaid.esm.min.mjs';
     // diagram keyword; without skipping them, styled diagrams would never be detected.
     const MERMAID_PREAMBLE = /^(?:\s*---\r?\n[\s\S]*?\r?\n---|\s*%%\{[\s\S]*?\}%%|\s*%%.*)*\s*/;
 
+    // Only unlabelled or mermaid blocks may hold diagrams, so that real code is
+    // never replaced. Atlassian emits "text" when the author chooses no language.
+    const UNSPECIFIED_OR_MERMAID_LANGUAGE = /^language-(?:none|text|mermaid)?$/;
+
     /**
      * Returns true if the given text looks like a Mermaid diagram.
      * Matches against known diagram-type keywords that must appear at the start,
@@ -534,6 +538,8 @@ import mermaid from './vendors/mermaid.esm.min.mjs';
         // Already rendered or already queued
         if (block.closest('[data-mermaid-processed]')) return;
         if (block.hasAttribute('data-mermaid-pending'))   return;
+        // Checked before queueing, so this also covers blocks filled later
+        if (!UNSPECIFIED_OR_MERMAID_LANGUAGE.test(block.className))  return;
 
         const text = block.textContent.trim();
 
