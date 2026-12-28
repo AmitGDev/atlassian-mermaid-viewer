@@ -250,10 +250,10 @@
 
     // ─── Icon tinting ─────────────────────────────────────────────────────────
 
-    // Fetch icon.svg, tint it to Mermaid Live brand pink, and store it
+    // Fetch mermaid_icon.svg, tint it to Mermaid Live brand pink, and store it
     // in the shared DOM so mermaid-page.js can read it synchronously from the
     // page context.
-    const iconReady = fetch(browser.runtime.getURL('assets/icon.svg'))
+    const iconReady = fetch(browser.runtime.getURL('assets/mermaid_icon.svg'))
         .then(r => r.text())
         .then(svg => {
             document.documentElement.dataset.mermaidIconSvg =
@@ -264,7 +264,8 @@
 
     // Resolve the team-wide config and write it to dataset.mermaidConfig so
     // mermaid-page.js can read it synchronously from the page context before
-    // calling mermaid.initialize().  Identical bridging pattern to icon.svg.
+    // calling mermaid.initialize().  Identical bridging pattern to
+	// mermaid_icon.svg.
     const configReady = resolveConfig().then(config => {
         document.documentElement.dataset.mermaidConfig = JSON.stringify(config);
     });

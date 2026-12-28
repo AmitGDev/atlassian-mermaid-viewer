@@ -36,7 +36,7 @@
       "resources": [
         "vendors/mermaid-max.esm.min.mjs",
         "vendors/chunks/*",
-        "assets/icon.svg",
+        "assets/mermaid_icon.svg",
         "mermaid-page.js"
       ],
       "matches": ["https://*.atlassian.net/*"]
