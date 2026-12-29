@@ -198,10 +198,10 @@
      */
     async function fetchPageConfig(spaceKey) {
         try {
-            const spaces = await fetchJson(
-                `/wiki/api/v2/spaces?keys=${encodeURIComponent(spaceKey)}&limit=1`
-            );
-            const spaceId = spaces?.results?.[0]?.id;
+            // Transition: also accept the deprecated key, but never choose between two spaces.
+            const keys = [spaceKey, 'AMVCENTRAL'].map(encodeURIComponent);
+            const spaces = await fetchJson(`/wiki/api/v2/spaces?keys=${keys.join(',')}&limit=2`);
+            const spaceId = spaces?.results?.length === 1 ? spaces.results[0].id : null;
             // Without this guard the page query could match another space's "config".
             if (!spaceId) return null;
 
@@ -240,7 +240,8 @@
     async function resolveConfig() {
         if (resolvedConfigCache) return resolvedConfigCache;
 
-        const raw      = await fetchPageConfig(GLOBAL_CONFIG_SPACE_KEY);
+        const raw = await fetchPageConfig(GLOBAL_CONFIG_SPACE_KEY);
+
         // Valid JSON need not be an object, and a throw here would stop injection.
         const override = raw && typeof raw === 'object' ? validateConfig(raw) : {};
 
