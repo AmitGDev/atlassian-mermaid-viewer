@@ -4,6 +4,42 @@ All notable changes to Mermaid Viewer for Atlassian (formerly known as Atlassian
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.1.0] - Unreleased
+
+### Added
+
+- Rendering of Mermaid diagrams in code blocks on Atlassian Community forums (`community.atlassian.com/forums`).
+  - Authors cannot set a block's language on the forum, so the content decides: a block is rendered only if it starts with a diagram keyword and Mermaid can parse it. Anything else, including a diagram with a syntax error, stays as code.
+  - Code blocks inside the post editor are left alone.
+  - The central configuration is not applied. The built-in defaults are used, with `securityLevel: "strict"` and `htmlLabels` off.
+
+### Changed
+
+- The extension is renamed from "Atlassian Mermaid Viewer" to "Mermaid Viewer for Atlassian".
+- New extension icon.
+- The built-in defaults now set `htmlLabels: false` explicitly and no longer set `theme`. Both match Mermaid's own defaults, so diagrams look the same.
+- **Hand-drawn style is no longer the default.** `handDrawn` is now unset, so diagrams use Mermaid's standard look unless the central configuration or the diagram itself turns it on.
+- The central configuration space key is now `MVCENTRAL` (previously `AMVCENTRAL`).
+
+### Deprecated
+
+- The `AMVCENTRAL` space key. It is still accepted, but support will be removed in a future major release.
+
+### Removed
+
+- The unminified Mermaid build (`vendors/chunks/esm/`) is no longer packaged. The extension loads only the minified build, so these files were never used. The package is about 10 MB smaller uncompressed (AMV-78).
+
+### Security
+
+- If `AMVCENTRAL` and `MVCENTRAL` belong to two separate spaces, neither config is read and the defaults apply, to prevent potential configuration hijacking.
+
+### Notes for admins (central config maintainers)
+
+- **Action required:** rename the key of your existing `AMVCENTRAL` space to `MVCENTRAL` in Space Settings. Do not create a new `MVCENTRAL` space next to it. For security, two separate spaces are not tolerated: both are ignored and the defaults apply.
+- New installations should use `MVCENTRAL`.
+- To keep the hand-drawn style on Confluence and Jira, add `"handDrawn": true` to the central config page. This does not affect Atlassian Community.
+- The extension now also runs on `community.atlassian.com`. Your browser may ask users to approve the new site, and may disable the extension until they do.
+
 ## [2.0.0] - 2026-12-26
 
 ### Changed
