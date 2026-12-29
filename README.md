@@ -2,7 +2,9 @@
 
 
 
-# Atlassian Mermaid Viewer
+# Mermaid Viewer for Atlassian
+
+*Formerly known as "Atlassian Mermaid Viewer".*
 
 A Cross-Browser (Chrome, Edge & Firefox) extension that automatically renders [Mermaid](https://mermaid.js.org/) diagrams in Confluence and Jira. Authors write plain Mermaid code in a code snippet block with no language specified (or `mermaid`) - readers see the rendered chart, with a hover toolbar to open in Mermaid Live or copy the code.
 
@@ -29,7 +31,7 @@ A Cross-Browser (Chrome, Edge & Firefox) extension that automatically renders [M
 The extension has two JavaScript files with distinct responsibilities, separated by the browser's content script isolation boundary.
 
 ```
-atlassian-mermaid-viewer/
+mermaid-viewer-for-atlassian/
 ├── .gitattributes
 ├── manifest.json
 ├── mermaid-viewer.js     # content script - resolves org-wide config, bridges icon and config into page context, injects mermaid-page.js
@@ -179,7 +181,7 @@ Mermaid 13 sizes a diagram with an inline `max-width` set to its natural size. T
 | Handwriting font stack when `handDrawn` is on and `fontFamily` is not set | Rough shapes with ordinary sans-serif text look unfinished. The stack (Comic Sans first, as in Mermaid Live, then other handwriting system fonts, then `cursive`) uses system fonts only, so there is no font file to bundle and no CSP `font-src` question. Labels are measured with the final font, so boxes size correctly. On Linux without those fonts, `cursive` may fall back to plain sans-serif, which stays readable. An admin-set `fontFamily` always wins |
 | In-memory config cache (not `browser.storage`) | `browser.storage` requires a declared `"storage"` permission visible to every user at install time. The config is a small, rarely-changing value; per-tab in-memory caching is sufficient. Zero permissions overhead. |
 | Config read from Confluence page body (not file attachment) | The page body arrives with the page lookup (`body-format=storage`), so no download step is needed. The Confluence v2 API is used because Atlassian is removing the v1 content endpoints; v2 filters pages by numeric space ID, so the space key is resolved first (two REST calls in total). More critically, paste-and-save is the correct workflow for an IT admin receiving a JSON snippet - no file management required. |
-| Global config space key `AMVCENTRAL` is hardcoded | A user-configurable key would let any user redirect config resolution to a space they control, allowing them to set `securityLevel: loose` for themselves. Convention-based discovery has the same flaw. Hardcoding the key removes this attack surface entirely - only someone with edit access to `AMVCENTRAL` can change the global baseline. |
+| Global config space key `MVCENTRAL` is hardcoded | A user-configurable key would let any user redirect config resolution to a space they control, allowing them to set `securityLevel: loose` for themselves. Convention-based discovery has the same flaw. Hardcoding the key removes this attack surface entirely - only someone with edit access to `MVCENTRAL` can change the global baseline. |
 | Config page titled `config` | The space is the namespace. The extension fetches from a specific hardcoded space key; a `config` page in any other space is structurally invisible to that lookup. A globally unique name is unnecessary when scoping is enforced by construction. |
 | `securityLevel: 'strict'` | `'loose'` relaxes Mermaid's own sanitization and lets diagram authors run JavaScript through click callbacks. Richer labels are enabled separately with `htmlLabels`, which the plugin sanitizes with DOMPurify |
 | Each "Open in Mermaid Live" click opens a new tab | Prevents overwriting edits the user may have made in a previously opened tab |
@@ -212,31 +214,31 @@ The extension supports a team-wide Mermaid rendering config defined by a space a
 
 The extension resolves configuration in the following order on each page load:
 
-1. **`AMVCENTRAL` global space** - provides a consistent org-wide baseline across all Atlassian surfaces. If a config page exists in the AMVCENTRAL global space, it is used as the source of truth.
+1. **`MVCENTRAL` global space** - provides a consistent org-wide baseline across all Atlassian surfaces. If a config page exists in the MVCENTRAL global space, it is used as the source of truth.
 2. **Extension defaults** - if no global config page exists, the extension falls back to built-in hardcoded defaults.
 
 The defaults are also used if the page cannot be fetched or does not hold a JSON object. No error is shown in any of these cases.
 
 ### Deployment prerequisites
 
-> **The org admin must create the `AMVCENTRAL` space before rolling out the extension to any user.**
+> **The org admin must create the `MVCENTRAL` space before rolling out the extension to any user.**
 
-The extension resolves its entire configuration from `AMVCENTRAL`. Whoever creates that space becomes its owner and controls the org-wide Mermaid security baseline - including `securityLevel`. If a regular user creates `AMVCENTRAL` first, they own it and can set `securityLevel: loose` for the entire org silently.
+The extension resolves its entire configuration from `MVCENTRAL`. Whoever creates that space becomes its owner and controls the org-wide Mermaid security baseline - including `securityLevel`. If a regular user creates `MVCENTRAL` first, they own it and can set `securityLevel: loose` for the entire org silently.
 
 Required steps, in order, before any user installs the extension:
 
-1. The org admin creates the `AMVCENTRAL` Confluence space.
-2. The admin verifies that only admins have write access to the `AMVCENTRAL` space.
-3. The admin creates a page titled `config` inside `AMVCENTRAL` and pastes the desired org-wide baseline JSON into the body.
+1. The org admin creates the `MVCENTRAL` Confluence space.
+2. The admin verifies that only admins have write access to the `MVCENTRAL` space.
+3. The admin creates a page titled `config` inside `MVCENTRAL` and pastes the desired org-wide baseline JSON into the body.
 4. The extension is rolled out to users.
 
-An empty `AMVCENTRAL` space with no `config` page is safe - the extension falls back to `MERMAID_DEFAULTS` which enforces `securityLevel: strict`. The critical requirement is that the space itself is created and owned by the admin before any user can act.
+An empty `MVCENTRAL` space with no `config` page is safe - the extension falls back to `MERMAID_DEFAULTS` which enforces `securityLevel: strict`. The critical requirement is that the space itself is created and owned by the admin before any user can act.
 
 ### Setting up org-wide config
 
-Once `AMVCENTRAL` is created and secured:
+Once `MVCENTRAL` is created and secured:
 
-1. Open the `config` page in the `AMVCENTRAL` space.
+1. Open the `config` page in the `MVCENTRAL` space.
 2. Paste the JSON config into the page body and save.
 
 The admin workflow is intentionally minimal: receive a JSON snippet, open the page, paste, save.
@@ -290,13 +292,13 @@ When `handDrawn` is on and `fontFamily` is not set, the first font installed on 
 sudo apt install fonts-comic-neue
 ```
 
-If the font still does not change, check whether the AMVCENTRAL config sets `fontFamily`, which always wins.
+If the font still does not change, check whether the MVCENTRAL config sets `fontFamily`, which always wins.
 
 ### Security model
 
 Trust is delegated entirely to the Atlassian permission system. Whoever has edit access to the config page is treated as trusted: their settings apply to every diagram on every Confluence space and Jira project of the site, so limit that access to admins. Config fields are validated for type correctness only; unknown keys are silently dropped. Security-sensitive fields such as `securityLevel` are intentionally exposed to admins as a governed decision.
 
-The global space key `AMVCENTRAL` is hardcoded and not user-configurable. See Key Decisions for the full rationale.
+The global space key `MVCENTRAL` is hardcoded and not user-configurable. See Key Decisions for the full rationale.
 
 ---
 
