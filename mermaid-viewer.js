@@ -110,7 +110,7 @@
      * from redirecting config resolution to a space they control, which would
      * allow them to override security-sensitive settings such as securityLevel.
      */
-    const GLOBAL_CONFIG_SPACE_KEY = 'AMVCENTRAL';
+    const GLOBAL_CONFIG_SPACE_KEY = 'MVCENTRAL';
 
     /**
      * Validates a raw parsed config object against CONFIG_SCHEMA.
@@ -223,14 +223,14 @@
      * Resolves the final Mermaid config for this tab.
      *
      * Resolution order:
-     *   1. AMVCENTRAL global space - the single source of truth for all Atlassian
-     *      surfaces (Confluence and Jira alike). Only the AMVCENTRAL space owner
+     *   1. MVCENTRAL global space - the single source of truth for all Atlassian
+     *      surfaces (Confluence and Jira alike). Only the MVCENTRAL space owner
      *      (org admin) can create or edit the config page, which guarantees that
      *      security-sensitive settings such as securityLevel cannot be overridden
      *      by an individual space owner. This also ensures uniform rendering
      *      across Confluence spaces and Jira, where no space key exists in the URL.
      *   2. MERMAID_DEFAULTS - silent fallback if no config page exists in
-     *      AMVCENTRAL, or if the fetch fails for any reason. No error is surfaced.
+     *      MVCENTRAL, or if the fetch fails for any reason. No error is surfaced.
      *
      * The result is cached in resolvedConfigCache for the lifetime of the content
      * script process (per-tab). browser.storage is intentionally not used - see
