@@ -190,6 +190,8 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
     // never replaced. Atlassian emits "text" when the author chooses no language.
     const UNSPECIFIED_OR_MERMAID_LANGUAGE = /^language-(?:none|text|mermaid)?$/;
 
+    const CODE_BLOCKS = 'code[class^="language-"]';
+
     /**
      * Returns true if the given text looks like a Mermaid diagram.
      * Matches against known diagram-type keywords that must appear at the start,
@@ -549,8 +551,8 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         const candidates = [];
         for (const node of addedNodes) {
             if (node.nodeType !== Node.ELEMENT_NODE) continue;
-            if (node.matches('code[class^="language-"]')) candidates.push(node);
-            node.querySelectorAll('code[class^="language-"]').forEach(el => candidates.push(el));
+            if (node.matches(CODE_BLOCKS)) candidates.push(node);
+            node.querySelectorAll(CODE_BLOCKS).forEach(el => candidates.push(el));
         }
         return candidates;
     }
@@ -576,13 +578,13 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
      */
     function rescanPage() {
         pendingBlocks.clear();
-        document.querySelectorAll('code[class^="language-"]').forEach(processCandidate);
+        document.querySelectorAll(CODE_BLOCKS).forEach(processCandidate);
     }
 
     // ─── Bootstrap ────────────────────────────────────────────────────────────
 
     // Process any blocks already present in the DOM before the observer attaches.
-    document.querySelectorAll('code[class^="language-"]').forEach(processCandidate);
+    document.querySelectorAll(CODE_BLOCKS).forEach(processCandidate);
 
     // ─── MutationObserver (SPA navigation) ───────────────────────────────────
 
