@@ -202,6 +202,15 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         return MERMAID_START.test(text.replace(MERMAID_PREAMBLE, ''));
     }
 
+    /**
+     * Reads the source text from a code block.
+     * @param {HTMLElement} block
+     * @returns {string}
+     */
+    function sourceOf(block) {
+        return block.textContent?.trim() ?? '';
+    }
+
     // ─── Icon SVGs ────────────────────────────────────────────────────────────
 
     // Mermaid Live: inline SVG with brand pink - no asset load required
@@ -473,6 +482,15 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         createPanel(codeText, container);
     }
 
+    /**
+     * Renders a block only when its source looks like Mermaid.
+     * @param {HTMLElement} block
+     * @param {string} text
+     */
+    function renderIfMermaid(block, text) {
+        if (isMermaid(text)) renderBlock(block, text);
+    }
+
     // ─── Shared pending observer (Stage 2) ───────────────────────────────────
 
     /**
@@ -487,13 +505,13 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
 
     const pendingWatcher = new MutationObserver(() => {
         for (const block of pendingBlocks) {
-            const text = block.textContent?.trim();
+            const text = sourceOf(block);
             if (!text) continue;
 
             pendingBlocks.delete(block);
             block.removeAttribute('data-mermaid-pending');
 
-            if (isMermaid(text)) renderBlock(block, text);
+            renderIfMermaid(block, text);
         }
     });
 
@@ -527,11 +545,11 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         // Checked before queueing, so this also covers blocks filled later
         if (!UNSPECIFIED_OR_MERMAID_LANGUAGE.test(block.className))  return;
 
-        const text = block.textContent.trim();
+        const text = sourceOf(block);
 
         if (text) {
             // Stage 1: content is present - validate and render immediately
-            if (isMermaid(text)) renderBlock(block, text);
+            renderIfMermaid(block, text);
         } else {
             // Stage 2: block is empty - Confluence hasn't populated it yet.
             // Register with the shared pendingWatcher rather than creating a
