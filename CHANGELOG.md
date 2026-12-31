@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Atlassian Mermaid Viewer are documented in this file.
+All notable changes to Mermaid Viewer for Atlassian (formerly known as Atlassian Mermaid Viewer) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
