@@ -190,7 +190,9 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
     // never replaced. Atlassian emits "text" when the author chooses no language.
     const UNSPECIFIED_OR_MERMAID_LANGUAGE = /^language-(?:none|text|mermaid)?$/;
 
-    const CODE_BLOCKS = 'code[class^="language-"]';
+    // Atlassian products wrap source in <code class="language-...">, whereas the
+    // Community forum (Vanilla) puts it directly in <pre class="codeBlock">.
+    const CODE_BLOCKS = 'code[class^="language-"], pre.codeBlock:not(:has(> code))';
 
     /**
      * Returns true if the given text looks like a Mermaid diagram.
@@ -203,12 +205,16 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
     }
 
     /**
-     * Reads the source text from a code block.
+     * Returns the block's source with its line breaks. The forum's highlighter
+     * turns each line into its own element, so textContent alone would join them.
      * @param {HTMLElement} block
-     * @returns {string}
      */
     function sourceOf(block) {
-        return block.textContent?.trim() ?? '';
+        const lines = [...block.querySelectorAll(':scope > .codeLine')];
+        const source = lines.length
+            ? lines.map(line => line.textContent.replace(/\n$/, '')).join('\n')
+            : block.textContent;
+        return source.trim();
     }
 
     // ─── Icon SVGs ────────────────────────────────────────────────────────────
@@ -483,12 +489,22 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
     }
 
     /**
-     * Renders a block only when its source looks like Mermaid.
+     * Replaces the block if its text is a diagram.
+     *
+     * The forum gives no trustworthy language, and other languages can start with a
+     * Mermaid keyword (Graphviz "graph G {"). There, only source that Mermaid can
+     * parse completely is replaced, so a broken diagram stays visible as code.
      * @param {HTMLElement} block
-     * @param {string} text
+     * @param {string}      text - Source of the block.
      */
-    function renderIfMermaid(block, text) {
-        if (isMermaid(text)) renderBlock(block, text);
+    async function renderIfMermaid(block, text) {
+        if (!isMermaid(text)) return;
+        if (block.matches('pre')) {
+            if (!await mermaid.parse(text, { suppressErrors: true })) return;
+            // Another scan may have replaced the block while this one was parsing.
+            if (!block.isConnected) return;
+        }
+        renderBlock(block, text);
     }
 
     // ─── Shared pending observer (Stage 2) ───────────────────────────────────
@@ -543,8 +559,11 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         if (block.closest('[data-mermaid-processed]')) return;
         if (block.hasAttribute('data-mermaid-pending'))   return;
         // Checked before queueing, so this also covers blocks filled later
-        const language = [...block.classList].find(c => c.startsWith('language-')) ?? 'language-';
-        if (!UNSPECIFIED_OR_MERMAID_LANGUAGE.test(language))  return;
+        // Not applied to the forum's <pre>: its language class is the highlighter's
+        // guess (Mermaid gets tagged "sql"), so only the keyword can be trusted.
+        if (block.matches('code') && !UNSPECIFIED_OR_MERMAID_LANGUAGE.test(block.className))  return;
+        // Replacing a block inside the forum's post editor would damage the draft.
+        if (block.matches('pre') && block.isContentEditable)  return;
 
         const text = sourceOf(block);
 
