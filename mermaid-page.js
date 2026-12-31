@@ -543,7 +543,8 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         if (block.closest('[data-mermaid-processed]')) return;
         if (block.hasAttribute('data-mermaid-pending'))   return;
         // Checked before queueing, so this also covers blocks filled later
-        if (!UNSPECIFIED_OR_MERMAID_LANGUAGE.test(block.className))  return;
+        const language = [...block.classList].find(c => c.startsWith('language-')) ?? 'language-';
+        if (!UNSPECIFIED_OR_MERMAID_LANGUAGE.test(language))  return;
 
         const text = sourceOf(block);
 
