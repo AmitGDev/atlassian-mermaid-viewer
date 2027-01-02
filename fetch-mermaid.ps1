@@ -27,8 +27,9 @@ New-Item -ItemType Directory "$out\chunks" -Force | Out-Null
 Copy-Item (Join-Path $dist "mermaid-max.esm.min.mjs") $out
 
 # Mermaid 13 imports chunks from ./chunks/<file>.mjs, so copy the contents
-# directly into vendors\chunks.
-Get-ChildItem -LiteralPath $chunks | Copy-Item -Destination "$out\chunks" -Recurse
+# directly into vendors\chunks. esm\ is skipped: it is the unminified build for
+# an entry file that is not vendored, so shipping it only adds size and AMO findings.
+Get-ChildItem -LiteralPath $chunks | Where-Object Name -ne 'esm' | Copy-Item -Destination "$out\chunks" -Recurse
 
 Get-ChildItem $out -Recurse -Filter *.map | Remove-Item -Force
 
