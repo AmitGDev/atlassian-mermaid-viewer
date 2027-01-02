@@ -289,7 +289,7 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         // Left: Open in Mermaid Live
         const liveBtn = document.createElement('button');
         liveBtn.title = 'Open in Mermaid Live';
-        liveBtn.innerHTML = SVG_MERMAID;
+        insertSvg(SVG_MERMAID, liveBtn);
         liveBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             openInMermaidLive(codeText);
@@ -298,12 +298,12 @@ import mermaid from './vendors/mermaid-max.esm.min.mjs';
         // Right: Copy code
         const copyBtn = document.createElement('button');
         copyBtn.title = 'Copy code';
-        copyBtn.innerHTML = SVG_COPY;
+        insertSvg(SVG_COPY, copyBtn);
         copyBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             navigator.clipboard.writeText(codeText).then(() => {
-                copyBtn.innerHTML = SVG_CHECK;
-                setTimeout(() => { copyBtn.innerHTML = SVG_COPY; }, 1500);
+                insertSvg(SVG_CHECK, copyBtn);
+                setTimeout(() => insertSvg(SVG_COPY, copyBtn), 1500);
             });
         });
 
